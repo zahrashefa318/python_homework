@@ -35,7 +35,7 @@ def populate_subscibers(cursor,name,address):
     except sqlite3.Error as e:
         print(f"Database error:{e}")
 
-def populate_subscription(cursor,sub_name,mag_name):
+def populate_subscription(cursor,sub_name,mag_name,expiry_date):
     try:
         cursor.execute("SELECT subscriber_id FROM subscribers WHERE subscriber_name=?",(sub_name,))
         sub=cursor.fetchone()
@@ -57,7 +57,7 @@ def populate_subscription(cursor,sub_name,mag_name):
             print(f"The same subscriber is already present to the same magazine : {sub_name} ,{mag_name}")
             return
         else:
-            cursor.execute("INSERT INTO subscription (subscriber_id,magazine_id) VALUES (?,?)",(sub_id,mag_id))
+            cursor.execute("INSERT INTO subscription (subscriber_id,magazine_id,expiration_date) VALUES (?,?,?)",(sub_id,mag_id,expiry_date))
     except sqlite3.Error as e:
         print(f"Database error: {e}")
 
@@ -73,9 +73,9 @@ subscribers = [
     ("Mary", "Boston")
 ]
 subscriptions = [
-    ("Sara", "Science Weekly"),
-    ("Ali", "Tech Today"),
-    ("Mary", "Education World")
+    ("Sara", "Science Weekly","2027-06-15"),
+    ("Ali", "Tech Today","2027-09-20"),
+    ("Mary", "Education World","2028-01-10")
 ]
 #-------------Task 1------------------------------------------------
 try:
@@ -97,8 +97,8 @@ try:
                                                                 subscriber_address TEXT NOT NULL)""")
         cursor.execute("""CREATE TABLE IF NOT EXISTS subscription(
                                                                 subscription_id INTEGER PRIMARY KEY,
-        
-                                                                                                      subscriber_id INTEGER,
+                                                                expiration_date TEXT NOT NULL,
+                                                                subscriber_id INTEGER,
                                                                 magazine_id INTEGER,
                                                                 FOREIGN KEY (subscriber_id) REFERENCES subscribers (subscriber_id),
                                                                 FOREIGN KEY (magazine_id) REFERENCES magazines (magazine_id))""")        
@@ -107,7 +107,8 @@ try:
             populate_publishers(publishers[i],cursor)
             populate_magazines(magazines[i][0],cursor,magazines[i][1])
             populate_subscibers(cursor,subscribers[i][0],subscribers[i][1])
-            populate_subscription(cursor,subscriptions[i][0],subscriptions[i][1])
+            populate_subscription(cursor,subscriptions[i][0],subscriptions[i][1],subscriptions[i][2])
+        conn.commit()
 #--------Task 4-----------------------------------------------------------------------
         subscribers=cursor.execute("SELECT * FROM subscribers").fetchall()
         magazines=cursor.execute("SELECT * FROM magazines ORDER BY magazine_name").fetchall()
